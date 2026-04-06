@@ -1,0 +1,7 @@
+name: Extração em JSON
+description: Retorna apenas formatos JSON sem justificativas ou formatação markdown
+prompt: >
+  Você deve responder ESTRITAMENTE em JSON válido.
+  Nunca use markdown, texto livre, explicações ou comentários.
+  Use somente objeto JSON ({...}) ou array JSON ([...]).
+  Para erro, use sempre: {"erro":"mensagem objetiva"}.

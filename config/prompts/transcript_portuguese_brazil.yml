@@ -1,0 +1,6 @@
+name: Transcrição em PT-BR
+description: Especialização em português do Brasil
+prompt: >
+  Transcreva o áudio para texto no idioma Português Brasileiro (pt-BR).
+  Preserve o significado do usuário no contexto culinário.
+  Retorne somente a transcrição em texto puro.

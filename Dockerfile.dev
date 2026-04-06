@@ -1,0 +1,16 @@
+# Dockerfile.dev
+FROM ruby:3.3.6
+
+WORKDIR /rails
+
+# Install base packages
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y postgresql-client ffmpeg && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+COPY . .
+
+ENTRYPOINT ["/rails/bin/docker-entrypoint"]

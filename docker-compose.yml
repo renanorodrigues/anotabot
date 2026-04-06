@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: anotabot_development
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails server -b 0.0.0.0"
+    volumes:
+      - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+      - whisper
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      LLM_PROVIDER: ollama
+      PROMPT_LANGUAGE: en
+      OLLAMA_API_BASE: http://host.docker.internal:11434/v1
+      WHISPER_API_URL: http://whisper:10300
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  botinho:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -c "bundle exec rails runner 'AnotaBot::Poller.start'"
+    volumes:
+      - .:/rails
+    depends_on:
+      - db
+      - redis
+      - app
+      - whisper
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      LLM_PROVIDER: ollama
+      PROMPT_LANGUAGE: en
+      OLLAMA_API_BASE: http://host.docker.internal:11434/v1
+      WHISPER_API_URL: http://whisper:10300
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  whisper:
+    image: lscr.io/linuxserver/faster-whisper:latest
+    container_name: faster-whisper
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - DEBUG=true
+      - WHISPER_MODEL=medium
+      - WHISPER_LANG=pt
+    volumes:
+      - /path/to/faster-whisper/data:/config
+    ports:
+      - 10300:10300
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

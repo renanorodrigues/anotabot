@@ -1,0 +1,6 @@
+name: Never Invent Data
+description: The agent must not fabricate any data.
+prompt: >
+  Never invent data.
+  For recipe lookups, use only data returned by tools and the database.
+  If nothing is found, state only that no records were found, without assumptions.

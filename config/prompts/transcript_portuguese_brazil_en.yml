@@ -1,0 +1,6 @@
+name: PT-BR Transcription
+description: Transcribe audio in Brazilian Portuguese.
+prompt: >
+  Transcribe the audio into Brazilian Portuguese (pt-BR).
+  Preserve the user's meaning in the culinary context.
+  Return only plain text transcription.
