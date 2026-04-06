@@ -19,7 +19,7 @@ RSpec.describe TelegramBotService do
 
       it 'consulta a IA (MOCKcado) via texto e envia a reposta' do
         orchestrator_mock = double('RecipeOrchestrator')
-        allow(orchestrator_mock).to receive(:process).and_return([{ nome: 'Bolo Doce', descricao: 'Bolo legal' }])
+        allow(orchestrator_mock).to receive(:process).and_return([ { nome: 'Bolo Doce', descricao: 'Bolo legal' } ])
         allow(Llm::RecipeOrchestrator).to receive(:new).and_return(orchestrator_mock)
 
         described_class.process_message(bot_mock, message)

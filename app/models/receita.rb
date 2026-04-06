@@ -5,7 +5,7 @@ class Receita < ApplicationRecord
 
   def self.pesquisar(termo)
     return all if termo.blank?
-    
-    where('nome ILIKE :termo OR descricao ILIKE :termo', termo: "%#{termo}%")
+
+    where("nome ILIKE :termo OR descricao ILIKE :termo", termo: "%#{termo}%")
   end
 end

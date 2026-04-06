@@ -21,8 +21,8 @@ Rails.application.configure do
   config.action_controller.perform_caching = true
   config.public_file_server.headers = { "cache-control" => "public, max-age=#{2.days.to_i}" }
   config.cache_store = :redis_cache_store, {
-    url: ENV.fetch('REDIS_URL', 'redis://redis:6379/0'),
-    namespace: 'anotabot:cache'
+    url: ENV.fetch("REDIS_URL", "redis://redis:6379/0"),
+    namespace: "anotabot:cache"
   }
 
   # Print deprecation notices to the Rails logger.

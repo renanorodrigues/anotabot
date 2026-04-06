@@ -11,7 +11,7 @@ RSpec.describe Tools::ReceitaTool do
         action: 'registrar',
         nome: 'Crepioca',
         descricao: 'Ovo com tapioca',
-        ingredientes: [{ nome: 'ovo' }],
+        ingredientes: [ { nome: 'ovo' } ],
         preparo: 'Bata e asse.'
       )
 
@@ -20,7 +20,7 @@ RSpec.describe Tools::ReceitaTool do
     end
 
     it 'executa ação de pesquisa chamando a API da classe' do
-      allow(described_class).to receive(:pesquisar).and_return([{ nome: 'Crepioca' }])
+      allow(described_class).to receive(:pesquisar).and_return([ { nome: 'Crepioca' } ])
 
       resultado = tool.execute(action: 'pesquisar', termo: 'crepioca')
 
@@ -40,7 +40,7 @@ RSpec.describe Tools::ReceitaTool do
         resultado = described_class.registrar(
           nome: 'Crepioca',
           descricao: 'Ovo com tapioca',
-          ingredientes: [{ nome: 'ovo', quantidade: 1 }, { nome: 'goma', quantidade: 2 }],
+          ingredientes: [ { nome: 'ovo', quantidade: 1 }, { nome: 'goma', quantidade: 2 } ],
           preparo: 'Bata e asse.'
         )
 
@@ -69,9 +69,9 @@ RSpec.describe Tools::ReceitaTool do
   describe '.pesquisar' do
     it 'retorna array de hashes correspondentes à pesquisa no banco' do
       Receita.create!(nome: 'Crepioca doce', descricao: 'Com chocolate', ingredientes: { 'item' => 'chocolate' }, preparo: 'Asse.')
-      
+
       resultado = described_class.pesquisar(termo: 'doce')
-      
+
       expect(resultado).to be_an(Array)
       expect(resultado.size).to eq(1)
       expect(resultado.first[:nome]).to eq('Crepioca doce')

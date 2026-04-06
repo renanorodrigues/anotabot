@@ -38,7 +38,7 @@ RSpec.describe Llm::AudioTranscriber do
           language: 'pt'
         )
         expect(wyoming_client_mock).to receive(:transcribe).with(audio_file_path)
-        
+
         transcriber.transcribe(audio_file_path)
       end
     end
@@ -80,7 +80,7 @@ RSpec.describe Llm::AudioTranscriber do
 
           result = transcriber_env.transcribe(audio_file_path)
           expect(result).to eq('Transcrito via ENV')
-          
+
           expect(WyomingWhisperClient).to have_received(:new).with(
             hash_including(host: 'env-whisper', model: 'base')
           )

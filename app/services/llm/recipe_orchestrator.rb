@@ -1,14 +1,14 @@
-require 'json'
+require "json"
 
 module Llm
   class RecipeOrchestrator
-    DEFAULT_PROMPT_LANGUAGE = 'en'
+    DEFAULT_PROMPT_LANGUAGE = "en"
     PROMPT_KEYS = %w[cook_recipes_agent json_only never_invent].freeze
 
     def initialize(
-      model: ENV.fetch('OLLAMA_TEXT_MODEL', 'qwen3:1.7b'),
-      provider: ENV.fetch('LLM_PROVIDER', 'ollama'),
-      prompt_language: ENV.fetch('PROMPT_LANGUAGE', DEFAULT_PROMPT_LANGUAGE)
+      model: ENV.fetch("OLLAMA_TEXT_MODEL", "qwen3:1.7b"),
+      provider: ENV.fetch("LLM_PROVIDER", "ollama"),
+      prompt_language: ENV.fetch("PROMPT_LANGUAGE", DEFAULT_PROMPT_LANGUAGE)
     )
       @model = model
       @provider = provider.to_sym
@@ -18,7 +18,7 @@ module Llm
     def process(text)
       response = chat.ask(text.to_s)
       content = response.content.to_s.strip
-      return { erro: 'A IA não retornou conteúdo para esta solicitação.' } if content.blank?
+      return { erro: "A IA não retornou conteúdo para esta solicitação." } if content.blank?
 
       parse_response(content)
     rescue RubyLLM::Error => e

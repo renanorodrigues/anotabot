@@ -38,7 +38,7 @@ RSpec.describe Receita, type: :model do
 
     it 'retorna receitas que correspondem parcialmente à descrição' do
       receita = FactoryBot.create(:receita, nome: 'Torta de Limão', descricao: 'Muito azedinha e docinha')
-      
+
       resultado = Receita.pesquisar('azedinha')
       expect(resultado).to include(receita)
     end

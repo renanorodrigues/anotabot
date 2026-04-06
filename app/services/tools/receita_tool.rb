@@ -1,24 +1,24 @@
-require 'json'
+require "json"
 module Tools
   class ReceitaTool < RubyLLM::Tool
-    description 'Registers a new recipe or searches saved recipes in the database.'
+    description "Registers a new recipe or searches saved recipes in the database."
     param :action, type: :string, desc: "Action to execute: 'registrar' or 'pesquisar'"
-    param :nome, type: :string, desc: 'Recipe name', required: false
-    param :descricao, type: :string, desc: 'Recipe description', required: false
-    param :ingredientes, type: :array, desc: 'Ingredients list for recipe registration', required: false
-    param :preparo, type: :string, desc: 'Preparation instructions', required: false
-    param :termo, type: :string, desc: 'Search term for recipe lookup', required: false
+    param :nome, type: :string, desc: "Recipe name", required: false
+    param :descricao, type: :string, desc: "Recipe description", required: false
+    param :ingredientes, type: :array, desc: "Ingredients list for recipe registration", required: false
+    param :preparo, type: :string, desc: "Preparation instructions", required: false
+    param :termo, type: :string, desc: "Search term for recipe lookup", required: false
 
     def execute(action:, nome: nil, descricao: nil, ingredientes: nil, preparo: nil, termo: nil)
       case action.to_s.downcase
-      when 'registrar'
+      when "registrar"
         self.class.registrar(
           nome: nome,
           descricao: descricao,
           ingredientes: ingredientes,
           preparo: preparo
         )
-      when 'pesquisar'
+      when "pesquisar"
         search_term = termo.presence || nome.presence || descricao.presence
         self.class.pesquisar(termo: search_term)
       else
@@ -48,7 +48,7 @@ module Tools
 
       JSON.parse(ingredientes)
     rescue JSON::ParserError, TypeError
-      ingredientes.to_s.split(',').map(&:strip).reject(&:blank?)
+      ingredientes.to_s.split(",").map(&:strip).reject(&:blank?)
     end
     private_class_method :normalize_ingredientes
 

@@ -52,5 +52,3 @@ end
 
 gem "telegram-bot-ruby"
 gem "ruby_llm"
-
-

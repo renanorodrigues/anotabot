@@ -1,15 +1,15 @@
-require 'digest/md5'
-require 'json'
-require 'open-uri'
-require 'tempfile'
-require 'telegram/bot'
+require "digest/md5"
+require "json"
+require "open-uri"
+require "tempfile"
+require "telegram/bot"
 
 class TelegramBotService
   CACHE_TTL = 24.hours
 
   def self.start_polling
-    token = ENV.fetch('BOT_TOKEN')
-    Rails.logger.info('Iniciando polling do AnotaBot...')
+    token = ENV.fetch("BOT_TOKEN")
+    Rails.logger.info("Iniciando polling do AnotaBot...")
 
     Telegram::Bot::Client.run(token) do |bot|
       bot.listen do |message|
@@ -34,33 +34,33 @@ class TelegramBotService
       processar_texto(bot, message, texto_audio)
     else
       Rails.logger.warn("[TelegramBotService] Formato de mensagem não suportado")
-      send_message(bot, message.chat.id, 'Por favor, envie um texto ou arquivo de áudio.')
+      send_message(bot, message.chat.id, "Por favor, envie um texto ou arquivo de áudio.")
     end
   rescue StandardError => e
     Rails.logger.error("[TelegramBotService] Falha ao processar mensagem: #{e.message}")
     Rails.logger.error("[TelegramBotService] Stack trace: #{e.backtrace.first(5).join("\n")}")
-    send_message(bot, message.chat.id, 'Não foi possível processar sua solicitação.')
+    send_message(bot, message.chat.id, "Não foi possível processar sua solicitação.")
   end
 
   def self.transcrever_audio(bot, message)
     file_id = message.voice&.file_id || message.audio&.file_id
     Rails.logger.info("[TelegramBotService] File ID do áudio: #{file_id}")
-    raise 'Arquivo de áudio ausente na mensagem.' if file_id.blank?
+    raise "Arquivo de áudio ausente na mensagem." if file_id.blank?
 
     file_info = bot.api.get_file(file_id: file_id)
     file_path = file_info.file_path
     Rails.logger.info("[TelegramBotService] File path obtido: #{file_path}")
-    raise 'Não foi possível obter o caminho do arquivo de áudio no Telegram.' if file_path.blank?
+    raise "Não foi possível obter o caminho do arquivo de áudio no Telegram." if file_path.blank?
 
-    Tempfile.create(['anotabot-audio', File.extname(file_path)]) do |tempfile|
+    Tempfile.create([ "anotabot-audio", File.extname(file_path) ]) do |tempfile|
       Rails.logger.info("[TelegramBotService] Baixando áudio para arquivo temporário: #{tempfile.path}")
       download_telegram_file(file_path, tempfile)
       Rails.logger.info("[TelegramBotService] Áudio baixado, tamanho: #{File.size(tempfile.path)} bytes")
-      
+
       Rails.logger.info("[TelegramBotService] Iniciando transcrição via AudioTranscriber")
       resultado = Llm::AudioTranscriber.new.transcribe(tempfile.path)
       Rails.logger.info("[TelegramBotService] Transcrição concluída com sucesso")
-      
+
       resultado
     end
   rescue StandardError => e
@@ -73,7 +73,7 @@ class TelegramBotService
     Rails.logger.info("[TelegramBotService] Processando texto: '#{texto[0..100]}...'")
     cache_key_val = cache_key(texto)
     Rails.logger.info("[TelegramBotService] Cache key: #{cache_key_val}")
-    
+
     resposta = Rails.cache.fetch(cache_key_val, expires_in: CACHE_TTL) do
       Rails.logger.info("[TelegramBotService] Cache miss - chamando Llm::RecipeOrchestrator")
       resultado = Llm::RecipeOrchestrator.new.process(texto)
@@ -89,7 +89,7 @@ class TelegramBotService
     normalized = normalize_response(resposta)
 
     if normalized.is_a?(Array)
-      return 'Não encontrei receitas.' if normalized.empty?
+      return "Não encontrei receitas." if normalized.empty?
 
       return "Receitas encontradas:\n#{format_recipe_list(normalized)}"
     end
@@ -100,15 +100,15 @@ class TelegramBotService
     if normalized[:nome].present?
       "Receita salva!\nNome: #{normalized[:nome]}\nDescrição: #{normalized[:descricao]}"
     else
-      'Solicitação processada.'
+      "Solicitação processada."
     end
   end
 
   def self.download_telegram_file(file_path, tempfile)
-    token = ENV.fetch('BOT_TOKEN')
+    token = ENV.fetch("BOT_TOKEN")
     url = "https://api.telegram.org/file/bot#{token}/#{file_path}"
 
-    URI.open(url, 'rb') do |audio_stream|
+    URI.open(url, "rb") do |audio_stream|
       IO.copy_stream(audio_stream, tempfile)
     end
 
@@ -118,8 +118,8 @@ class TelegramBotService
 
   def self.format_recipe_list(receitas)
     receitas.map do |receita|
-      nome = receita[:nome] || 'Sem nome'
-      descricao = receita[:descricao] || 'Sem descrição'
+      nome = receita[:nome] || "Sem nome"
+      descricao = receita[:descricao] || "Sem descrição"
       "- #{nome}: #{descricao}"
     end.join("\n")
   end
